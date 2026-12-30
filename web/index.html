@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PURE S&R</title><meta name="psr-token" content="__TOKEN__">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23131a26'/><rect x='5' y='6' width='22' height='5' fill='%23e5605a'/><rect x='5' y='21' width='22' height='5' fill='%23338ced'/></svg>">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<header id="rail">
+  <div class="brand"><i></i>Pure S&amp;R</div>
+  <div id="conn" class="conn" role="status">Connecting</div>
+  <dl id="account"></dl>
+  <div class="mode">
+    <div id="mode-label" role="status"><b>Signal only</b><span>No orders are sent</span></div>
+    <button id="btn-live" class="go">START LIVE TRADING</button>
+    <button id="btn-stop" class="halt" hidden>STOP LIVE TRADING</button>
+    <button id="btn-emergency" class="danger">Emergency stop</button>
+  </div>
+</header>
+<div id="banner" role="alert" hidden></div>
+<nav role="tablist">
+  <button role="tab" data-tab="market" aria-selected="true">Market</button>
+  <button role="tab" data-tab="trading" aria-selected="false">Trading</button>
+  <button role="tab" data-tab="backtest" aria-selected="false">Backtest</button>
+  <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  <span id="cycle"></span>
+</nav>
+<div id="body">
+<main>
+  <section id="tab-market">
+    <div class="scroll" id="scan-wrap"><table id="scan"><thead><tr>
+      <th>Instrument</th><th class="n">Price</th><th>Zone / entry</th><th>Zone</th><th>Bias</th><th class="n">Distance</th>
+      <th>Proximity</th><th>Volume</th><th>Setup status</th><th class="n">Entry</th><th class="n">SL</th><th class="n">TP</th><th class="n">R:R</th><th class="n">Lots</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="hint">Proximity is how close price is to the zone. It is not a chance of winning.</p>
+    <div class="chart-head">
+      <h2 id="chart-title">Chart</h2>
+      <div class="seg" id="chart-tf" aria-label="Chart timeframe"></div>
+      <div class="checks" id="chart-zones" aria-label="Zones to draw"></div>
+    </div>
+    <div id="chart" class="chart"></div>
+    <div id="legend" class="legend"></div>
+  </section>
+  <section id="tab-trading" hidden>
+    <div class="split"><div>
+      <h2>Open positions from this app</h2><div class="scroll" id="positions"></div>
+      <button id="btn-close-all" class="quiet">Close all positions</button>
+    </div></div>
+    <h2>Confirmed signals</h2><div class="scroll" id="signals"></div>
+    <h2>Order history</h2><div class="scroll" id="executions"></div>
+  </section>
+  <section id="tab-backtest" hidden>
+    <form id="bt-form" class="form"></form>
+    <div id="bt-progress" hidden><progress max="100"></progress><span></span><button type="button" class="quiet" id="bt-cancel">Cancel</button></div>
+    <div id="bt-error" class="note bad" hidden></div>
+    <div id="bt-result"></div>
+  </section>
+  <section id="tab-settings" hidden><form id="settings" class="form"></form></section>
+</main>
+<aside><div class="aside-head"><h2>Alerts</h2><button id="btn-sound" class="quiet" aria-pressed="false">Sound off</button></div><div id="stage-sounds" role="group" aria-label="Sound for each stage"></div><ol id="alerts"></ol></aside>
+</div>
+<dialog id="dialog"></dialog>
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/chart.js"></script><script src="/static/app.js"></script><script src="/static/backtest.js"></script>
+</body></html>

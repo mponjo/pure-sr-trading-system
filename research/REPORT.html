@@ -1,0 +1,828 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PURE S&amp;R backtest audit</title><meta name="claude:search" content="Research report auditing the PURE S&amp;R trading strategy backtest: errors found, win and loss breakdown, entry, stop and target experiments, walk-forward and out-of-sample results. Text, tables and one bar chart."><style>html{color-scheme:light dark}body{margin:0;background:#fff;color:#1b2432;font:17px/1.6 "Segoe UI",system-ui,sans-serif}main{max-width:860px;margin:0 auto;padding:48px 24px 90px}h1{font-size:32px;line-height:1.2;margin:0 0 6px}h2{font-size:22px;margin:46px 0 10px;padding-top:18px;border-top:1px solid #d5dce6}p,li{max-width:74ch}.w{overflow-x:auto;margin:16px 0 22px}table{border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums;min-width:60%}th{text-align:left;color:#526077;font-weight:600;border-bottom:2px solid #b9c4d3}th,td{padding:7px 14px 7px 0;vertical-align:top}td{border-bottom:1px solid #e4e9f0}code{background:#eef2f7;padding:1px 5px;border-radius:3px}
+figure{margin:20px 0 26px}svg{width:100%;height:auto}.g{stroke:#e4e9f0}.t{fill:#526077;font-size:13px}.v{fill:#1b2432;font-size:13px}.w2{fill:#fff;font-size:13px;font-weight:600}.b{fill:#257de0;background:#257de0}.r{fill:#d8564f;background:#d8564f}.c{stroke:#1b2432;stroke-width:2;stroke-dasharray:5 4}figcaption{color:#526077;font-size:15px}.k{display:inline-block;width:12px;height:12px;margin:0 6px 0 14px;border-radius:2px}.k:first-child{margin-left:0}.k.c{height:0;border-top:2px dashed #1b2432;vertical-align:4px;border-radius:0}
+@media(prefers-color-scheme:dark){body{background:#131a26;color:#e8eef7}h2{border-color:#2d3b53}th{color:#9aabc4;border-color:#3d4d69}td{border-color:#243044}code{background:#233047}.g{stroke:#243044}.t,figcaption{fill:#9aabc4;color:#9aabc4}.v{fill:#e8eef7}.c{stroke:#e8eef7}.k.c{border-color:#e8eef7}.b{fill:#4a9df2;background:#4a9df2}.r{fill:#ee6f68;background:#ee6f68}}</style></head><body><main><h1>PURE S&amp;R: backtest audit and edge investigation</h1>
+<p>26 December 2026. Data: 13 instruments from a retail broker's MT5 terminal, plus separate 2012 to 2022 history for 9 of them.</p>
+<p><strong>Conclusion: the current rules have no proven edge.</strong> Before costs, entries perform like random entries. Spread and slippage then turn a zero result into a loss. No tested entry, stop or target fixes this. Keep the system in signal-only mode.</p>
+<p>R means the amount risked on one trade. Ranges in square brackets are 95% intervals.</p>
+<h2>1. Backtest implementation audit</h2>
+<p>The strategy was written a second time as slow, literal loops that share no strategy code with the app. Both versions were compared on 8 instrument and timeframe pairs.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signals, SL, TP and rejection candle</td>
+<td>529 of 529 identical</td>
+</tr>
+<tr>
+<td>Exit time, exit price and result</td>
+<td>390 of 390 identical</td>
+</tr>
+<tr>
+<td>Look-ahead and repainting in the logic</td>
+<td>None: deleting all later candles changes no decision</td>
+</tr>
+<tr>
+<td>Swing timing, zones, volume, wick, engulfing</td>
+<td>Match the written rules</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>Next candle open, plus spread and slippage</td>
+</tr>
+<tr>
+<td>SL and TP inside one candle</td>
+<td>0.06% of trades; SL assumed first</td>
+</tr>
+<tr>
+<td>Original report reproduced from saved data</td>
+<td>Yes: engine A 12,498 trades against 12,495</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Errors found</h2>
+<div class="w"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem</th>
+<th>Effect</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The broker serves one bar per day labelled H1 or H4 before mid-2021. The test treated it as a completed hour, which is look-ahead</td>
+<td>17 of 12,498 engine A trades, 236 of 60,790 for B</td>
+<td>Fixed and tested</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The same candle was counted again for each parent timeframe</td>
+<td>27% of engine A trades were repeats</td>
+<td>Fixed in the pooled report</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The backtest took trades that live trading would refuse because the spread was too large</td>
+<td>Made results look worse than live rules would</td>
+<td>Fixed: same limit in both</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Confidence ranges treated trades in the same week as unrelated</td>
+<td>Ranges were too narrow</td>
+<td>Fixed: whole weeks are resampled</td>
+</tr>
+<tr>
+<td>5</td>
+<td>History was described as 8 to 10 years for H1 and H4</td>
+<td>Real H1 and H4 history starts in mid-2021</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Development and validation periods differ by timeframe</td>
+<td>Pooled splits overlap in time</td>
+<td>Documented</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Overnight swap is not included</td>
+<td>H1 and H4 results are slightly optimistic</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<p>Correcting error 1 moved engine A from -0.206R to -0.204R in development. <strong>The errors do not explain the losses.</strong> The original files are unchanged in <code>research/original_results</code>.</p>
+<h2>3. Performance decomposition</h2>
+<p>Corrected data, development plus validation, counted as in the original report.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trades</td>
+<td style="text-align: right;">12,486</td>
+<td style="text-align: right;">60,581</td>
+<td style="text-align: right;">53,192</td>
+<td style="text-align: right;">11,386</td>
+</tr>
+<tr>
+<td>Win rate</td>
+<td style="text-align: right;">17.7%</td>
+<td style="text-align: right;">15.8%</td>
+<td style="text-align: right;">15.1%</td>
+<td style="text-align: right;">17.9%</td>
+</tr>
+<tr>
+<td>Loss rate</td>
+<td style="text-align: right;">82.3%</td>
+<td style="text-align: right;">84.2%</td>
+<td style="text-align: right;">84.9%</td>
+<td style="text-align: right;">82.1%</td>
+</tr>
+<tr>
+<td>Win rate needed to break even</td>
+<td style="text-align: right;">21.4%</td>
+<td style="text-align: right;">21.0%</td>
+<td style="text-align: right;">19.7%</td>
+<td style="text-align: right;">21.8%</td>
+</tr>
+<tr>
+<td>Average win</td>
+<td style="text-align: right;">3.77R</td>
+<td style="text-align: right;">3.90R</td>
+<td style="text-align: right;">4.20R</td>
+<td style="text-align: right;">3.68R</td>
+</tr>
+<tr>
+<td>Average loss</td>
+<td style="text-align: right;">-1.03R</td>
+<td style="text-align: right;">-1.04R</td>
+<td style="text-align: right;">-1.03R</td>
+<td style="text-align: right;">-1.03R</td>
+</tr>
+<tr>
+<td>Median win</td>
+<td style="text-align: right;">2.76R</td>
+<td style="text-align: right;">2.76R</td>
+<td style="text-align: right;">3.00R</td>
+<td style="text-align: right;">2.71R</td>
+</tr>
+<tr>
+<td>Median loss</td>
+<td style="text-align: right;">-1.02R</td>
+<td style="text-align: right;">-1.02R</td>
+<td style="text-align: right;">-1.02R</td>
+<td style="text-align: right;">-1.02R</td>
+</tr>
+<tr>
+<td>Largest win</td>
+<td style="text-align: right;">32.1R</td>
+<td style="text-align: right;">107.0R</td>
+<td style="text-align: right;">60.8R</td>
+<td style="text-align: right;">25.3R</td>
+</tr>
+<tr>
+<td>Largest loss</td>
+<td style="text-align: right;">-5.9R</td>
+<td style="text-align: right;">-29.9R</td>
+<td style="text-align: right;">-14.7R</td>
+<td style="text-align: right;">-5.9R</td>
+</tr>
+<tr>
+<td>Expectancy</td>
+<td style="text-align: right;">-0.178R</td>
+<td style="text-align: right;">-0.259R</td>
+<td style="text-align: right;">-0.241R</td>
+<td style="text-align: right;">-0.183R</td>
+</tr>
+<tr>
+<td>Cost per trade</td>
+<td style="text-align: right;">0.214R</td>
+<td style="text-align: right;">0.260R</td>
+<td style="text-align: right;">0.244R</td>
+<td style="text-align: right;">0.210R</td>
+</tr>
+<tr>
+<td>Profit factor</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">0.78</td>
+</tr>
+<tr>
+<td>Maximum drawdown</td>
+<td style="text-align: right;">2,260R</td>
+<td style="text-align: right;">15,711R</td>
+<td style="text-align: right;">12,905R</td>
+<td style="text-align: right;">2,133R</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align: right;">-2,224R</td>
+<td style="text-align: right;">-15,691R</td>
+<td style="text-align: right;">-12,815R</td>
+<td style="text-align: right;">-2,084R</td>
+</tr>
+</tbody>
+</table></div>
+<p>For every engine the cost per trade is as large as the loss. Losses beyond -1R come from price gaps through the stop.</p>
+<h2>4. Why it loses</h2>
+<p><strong>The entry does not predict direction.</strong> With costs removed and a fixed target, engine A wins as often as chance:</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th style="text-align: right;">Chance</th>
+<th style="text-align: right;">Engine A before costs</th>
+<th style="text-align: right;">Engine A after costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1R</td>
+<td style="text-align: right;">50.0%</td>
+<td style="text-align: right;">50.0%</td>
+<td style="text-align: right;">40.3%</td>
+</tr>
+<tr>
+<td>2R</td>
+<td style="text-align: right;">33.3%</td>
+<td style="text-align: right;">33.6%</td>
+<td style="text-align: right;">27.1%</td>
+</tr>
+<tr>
+<td>3R</td>
+<td style="text-align: right;">25.0%</td>
+<td style="text-align: right;">25.5%</td>
+<td style="text-align: right;">20.5%</td>
+</tr>
+<tr>
+<td>4R</td>
+<td style="text-align: right;">20.0%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">16.9%</td>
+</tr>
+</tbody>
+</table></div>
+<figure><svg viewBox="0 0 720 300" role="img" aria-label="Win rate by target: chance, engine A before costs, and after costs"><line x1="44" x2="710" y1="260.0" y2="260.0" class="g"/><text x="36" y="264.0" text-anchor="end" class="t">0%</text><line x1="44" x2="710" y1="218.0" y2="218.0" class="g"/><text x="36" y="222.0" text-anchor="end" class="t">10%</text><line x1="44" x2="710" y1="176.0" y2="176.0" class="g"/><text x="36" y="180.0" text-anchor="end" class="t">20%</text><line x1="44" x2="710" y1="134.0" y2="134.0" class="g"/><text x="36" y="138.0" text-anchor="end" class="t">30%</text><line x1="44" x2="710" y1="92.0" y2="92.0" class="g"/><text x="36" y="96.0" text-anchor="end" class="t">40%</text><line x1="44" x2="710" y1="50.0" y2="50.0" class="g"/><text x="36" y="54.0" text-anchor="end" class="t">50%</text><rect x="80" y="50.0" width="42" height="210.0" rx="3" class="b"><title>1R: 50.0%</title></rect><text x="101" y="36.0" text-anchor="middle" class="v">50.0</text><rect x="126" y="90.74000000000001" width="42" height="169.26" rx="3" class="r"><title>1R: 40.3%</title></rect><text x="147" y="110.74000000000001" text-anchor="middle" class="w2">40.3</text><line x1="72" x2="176" y1="50.0" y2="50.0" class="c"/><text x="124" y="284" text-anchor="middle" class="t">Target 1R</text><rect x="240" y="118.88" width="42" height="141.12" rx="3" class="b"><title>2R: 33.6%</title></rect><text x="261" y="104.88" text-anchor="middle" class="v">33.6</text><rect x="286" y="146.18" width="42" height="113.82" rx="3" class="r"><title>2R: 27.1%</title></rect><text x="307" y="166.18" text-anchor="middle" class="w2">27.1</text><line x1="232" x2="336" y1="120.14000000000001" y2="120.14000000000001" class="c"/><text x="284" y="284" text-anchor="middle" class="t">Target 2R</text><rect x="400" y="152.89999999999998" width="42" height="107.10000000000002" rx="3" class="b"><title>3R: 25.5%</title></rect><text x="421" y="138.89999999999998" text-anchor="middle" class="v">25.5</text><rect x="446" y="173.89999999999998" width="42" height="86.10000000000002" rx="3" class="r"><title>3R: 20.5%</title></rect><text x="467" y="193.89999999999998" text-anchor="middle" class="w2">20.5</text><line x1="392" x2="496" y1="155.0" y2="155.0" class="c"/><text x="444" y="284" text-anchor="middle" class="t">Target 3R</text><rect x="560" y="174.32" width="42" height="85.68" rx="3" class="b"><title>4R: 20.4%</title></rect><text x="581" y="160.32" text-anchor="middle" class="v">20.4</text><rect x="606" y="189.01999999999998" width="42" height="70.98000000000002" rx="3" class="r"><title>4R: 16.9%</title></rect><text x="627" y="209.01999999999998" text-anchor="middle" class="w2">16.9</text><line x1="552" x2="656" y1="176.0" y2="176.0" class="c"/><text x="604" y="284" text-anchor="middle" class="t">Target 4R</text></svg><figcaption><span class="k b"></span>Engine A before costs <span class="k r"></span>After costs <span class="k c"></span>Chance. Before costs, engine A sits on the chance line at every target.</figcaption></figure><p><strong>Each rule adds almost nothing.</strong> All rows use a fixed 2R target, before costs:</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">Average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine A</td>
+<td style="text-align: right;">17,607</td>
+<td style="text-align: right;">+0.009R [-0.016, +0.034]</td>
+</tr>
+<tr>
+<td>Low volume instead of high</td>
+<td style="text-align: right;">107,877</td>
+<td style="text-align: right;">+0.003R [-0.010, +0.015]</td>
+</tr>
+<tr>
+<td>No engulfing (C)</td>
+<td style="text-align: right;">76,264</td>
+<td style="text-align: right;">-0.016R [-0.029, -0.003]</td>
+</tr>
+<tr>
+<td>With sweep (D)</td>
+<td style="text-align: right;">16,260</td>
+<td style="text-align: right;">+0.008R [-0.017, +0.033]</td>
+</tr>
+<tr>
+<td>Same candles away from any zone</td>
+<td style="text-align: right;">11,965</td>
+<td style="text-align: right;">-0.034R [-0.063, -0.004]</td>
+</tr>
+<tr>
+<td>Random entries</td>
+<td style="text-align: right;">73,372</td>
+<td style="text-align: right;">+0.003R [-0.010, +0.015]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zones do slightly better than no zone, but only by about 0.04R. That is far less than the 0.21R cost.</p>
+<p>Your seven suspects, in order of importance:</p>
+<ol>
+<li><strong>Transaction costs: the main cause.</strong> They account for the whole loss.</li>
+<li><strong>Weak entry information</strong> from zones, volume and engulfing: gross result is close to zero.</li>
+<li><strong>Stop placement: a contributor.</strong> 55% of stops sit inside the zone. Tight stops make the spread expensive.</li>
+<li><strong>Take profit: not the cause.</strong> No alternative was better.</li>
+<li><strong>Entry timing: not the cause.</strong></li>
+</ol>
+<h2>5. Strongest and weakest combinations</h2>
+<p>After costs, engine A, each candle counted once within its group.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Entry timeframe</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">After costs</th>
+<th style="text-align: right;">Spread as share of risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td style="text-align: right;">1,942</td>
+<td style="text-align: right;">-0.330R [-0.47, -0.14]</td>
+<td style="text-align: right;">31%</td>
+</tr>
+<tr>
+<td>M5</td>
+<td style="text-align: right;">2,797</td>
+<td style="text-align: right;">-0.184R [-0.28, -0.09]</td>
+<td style="text-align: right;">15%</td>
+</tr>
+<tr>
+<td>M15</td>
+<td style="text-align: right;">4,170</td>
+<td style="text-align: right;">-0.129R [-0.21, -0.04]</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr>
+<td>H1</td>
+<td style="text-align: right;">965</td>
+<td style="text-align: right;">+0.139R [-0.10, +0.40]</td>
+<td style="text-align: right;">4%</td>
+</tr>
+<tr>
+<td>H4</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">+0.168R [-0.16, +0.55]</td>
+<td style="text-align: right;">3%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Weakest</th>
+<th>Relatively better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zone and entry pair</td>
+<td>M15/M1 -0.33R, H1/M1 -0.32R</td>
+<td>W1/H1 +0.38R, W1/H4 +0.27R</td>
+</tr>
+<tr>
+<td>Instrument</td>
+<td>NZDUSD -0.31R, USDJPY -0.25R, XAGUSD -0.25R, BTCUSD -0.24R</td>
+<td>ETHUSD +0.10R, GBPUSD +0.06R, XAUUSD +0.05R</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>SELL -0.19R</td>
+<td>BUY -0.11R</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>London -0.21R</td>
+<td>New York -0.08R</td>
+</tr>
+<tr>
+<td>Relative volume</td>
+<td>1.5 to 2: -0.17R</td>
+<td>Above 3.5: -0.04R</td>
+</tr>
+<tr>
+<td>Wick and body</td>
+<td>1.5 to 2.5: -0.21R</td>
+<td>1.0 to 1.5: -0.10R</td>
+</tr>
+<tr>
+<td>Wick share of candle</td>
+<td>Under 40%: -0.39R</td>
+<td>50 to 60%: -0.13R</td>
+</tr>
+<tr>
+<td>Engulfing definition</td>
+<td>Not beyond previous range: -0.19R</td>
+<td>Beyond previous range: -0.12R</td>
+</tr>
+<tr>
+<td>Zone strength</td>
+<td>3 or more touches: -0.25R</td>
+<td>2 touches: -0.07R</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>With: -0.15R</td>
+<td>Without: -0.10R</td>
+</tr>
+<tr>
+<td>Volatility</td>
+<td>Lowest quarter: -0.22R</td>
+<td>Highest quarter: -0.04R</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>None of the 87 groups is reliably positive</strong> after correcting for the number of comparisons. The better groups are ideas, not findings.</p>
+<h2>6. Entry timing</h2>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th style="text-align: right;">Taken</th>
+<th style="text-align: right;">After costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At the engulfing close</td>
+<td style="text-align: right;">10,187</td>
+<td style="text-align: right;">-0.149R</td>
+</tr>
+<tr>
+<td>Next candle open (original)</td>
+<td style="text-align: right;">10,173</td>
+<td style="text-align: right;">-0.148R</td>
+</tr>
+<tr>
+<td>50% retracement within 6 candles</td>
+<td style="text-align: right;">9,295</td>
+<td style="text-align: right;">-0.194R</td>
+</tr>
+<tr>
+<td>38% retracement within 6 candles</td>
+<td style="text-align: right;">9,494</td>
+<td style="text-align: right;">-0.171R</td>
+</tr>
+<tr>
+<td>Engulfing beyond previous range</td>
+<td style="text-align: right;">6,287</td>
+<td style="text-align: right;">-0.123R</td>
+</tr>
+<tr>
+<td>Engulfing body of 1 ATR or more</td>
+<td style="text-align: right;">2,476</td>
+<td style="text-align: right;">-0.100R [-0.21, +0.01]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Close and next open are the same. Waiting for a retracement is worse because it misses the winners: the missed trades averaged +0.60R and the filled ones -0.32R.</p>
+<h2>7. Stop loss and take profit</h2>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Stop, with the original zone target</th>
+<th style="text-align: right;">After costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rejection candle low, +0.1 ATR</td>
+<td style="text-align: right;">-0.212R</td>
+</tr>
+<tr>
+<td>Sweep low, +0.1 ATR (original)</td>
+<td style="text-align: right;">-0.148R</td>
+</tr>
+<tr>
+<td>Beyond the whole zone, +0.1 ATR</td>
+<td style="text-align: right;">-0.086R</td>
+</tr>
+<tr>
+<td>Beyond the whole zone, +1.0 ATR</td>
+<td style="text-align: right;">-0.061R [-0.13, +0.01]</td>
+</tr>
+</tbody>
+</table></div>
+<p>A wider structural stop helps only because the spread becomes a smaller share of the risk. Before costs, all stops give about zero.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Target, with the original stop</th>
+<th style="text-align: right;">After costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next opposing zone (original)</td>
+<td style="text-align: right;">-0.148R</td>
+</tr>
+<tr>
+<td>Fixed 2R</td>
+<td style="text-align: right;">-0.208R</td>
+</tr>
+<tr>
+<td>Fixed 3R</td>
+<td style="text-align: right;">-0.201R</td>
+</tr>
+<tr>
+<td>Fixed 4R</td>
+<td style="text-align: right;">-0.181R</td>
+</tr>
+<tr>
+<td>Half at 2R, then trail behind swings</td>
+<td style="text-align: right;">-0.214R</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Controlled experiments and walk-forward</h2>
+<p>30 variants were set in advance and tested in 4 timeframe groups. Rules were chosen on past data and applied to the next period, five times.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Entry timeframe</th>
+<th style="text-align: right;">Walk-forward trades</th>
+<th style="text-align: right;">Walk-forward</th>
+<th style="text-align: right;">Original rules, same period</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td style="text-align: right;">505</td>
+<td style="text-align: right;">-0.187R [-0.37, -0.06]</td>
+<td style="text-align: right;">-0.313R</td>
+</tr>
+<tr>
+<td>M5</td>
+<td style="text-align: right;">615</td>
+<td style="text-align: right;">-0.032R [-0.18, +0.13]</td>
+<td style="text-align: right;">-0.145R</td>
+</tr>
+<tr>
+<td>M15</td>
+<td style="text-align: right;">1,429</td>
+<td style="text-align: right;">+0.036R [-0.10, +0.17]</td>
+<td style="text-align: right;">-0.112R</td>
+</tr>
+<tr>
+<td>H1 and above</td>
+<td style="text-align: right;">541</td>
+<td style="text-align: right;">-0.141R [-0.32, +0.03]</td>
+<td style="text-align: right;">+0.163R</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optimising reduced losses on low timeframes, but no result is distinguishable from zero profit. On H1 and above it made results worse. <strong>None of the 120 cells had an interval above zero.</strong></p>
+<p>Limiting the spread to 6% of the risk was also tested:</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th style="text-align: right;">No limit</th>
+<th style="text-align: right;">Spread at most 6% of risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development and validation</td>
+<td style="text-align: right;">-0.148R</td>
+<td style="text-align: right;">+0.030R [-0.09, +0.15]</td>
+</tr>
+<tr>
+<td>Newest 20%</td>
+<td style="text-align: right;">-0.103R</td>
+<td style="text-align: right;">+0.009R [-0.19, +0.21]</td>
+</tr>
+<tr>
+<td>Independent 2012 to 2022</td>
+<td style="text-align: right;">-0.080R</td>
+<td style="text-align: right;">+0.004R [-0.09, +0.09]</td>
+</tr>
+</tbody>
+</table></div>
+<p>The corrected app then repeated the engine test on your PC. With the 6% limit, development and validation gave:</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">Development</th>
+<th style="text-align: right;">Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">2,319</td>
+<td style="text-align: right;">-0.033R [-0.16, +0.09]</td>
+<td style="text-align: right;">-0.008R [-0.22, +0.23]</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">8,067</td>
+<td style="text-align: right;">-0.107R [-0.17, -0.04]</td>
+<td style="text-align: right;">+0.025R [-0.10, +0.15]</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">7,159</td>
+<td style="text-align: right;">-0.078R [-0.17, +0.02]</td>
+<td style="text-align: right;">-0.010R [-0.13, +0.13]</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align: right;">2,160</td>
+<td style="text-align: right;">-0.022R [-0.15, +0.11]</td>
+<td style="text-align: right;">+0.030R [-0.20, +0.27]</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is the most consistent result in the study: controlling cost moves the strategy <strong>from losing to roughly zero</strong>, on all three data sets. It does not create a profit.</p>
+<h2>9. Out-of-sample results</h2>
+<p>The best candidate was the original rules with entries on H1 or higher.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">After costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development and validation</td>
+<td style="text-align: right;">1,254</td>
+<td style="text-align: right;">+0.144R [-0.07, +0.37]</td>
+</tr>
+<tr>
+<td>Newest 20%</td>
+<td style="text-align: right;">559</td>
+<td style="text-align: right;">+0.141R [-0.16, +0.48]</td>
+</tr>
+<tr>
+<td>Independent 2012 to 2022</td>
+<td style="text-align: right;">2,904</td>
+<td style="text-align: right;">-0.032R [-0.16, +0.10]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Joining both sources without gaps, 2012 to 2026 gives <strong>+0.026R [-0.08, +0.14] over 4,442 trades</strong>. This is not proof of an edge:</p>
+<ul>
+<li>The external years 2018 to 2020 lost 0.13R to 0.32R per trade.</li>
+<li>Without the best 1% of trades the average is -0.18R.</li>
+<li>Without crypto it is -0.01R.</li>
+<li>About 7,400 trades are needed to detect a true +0.10R edge reliably.</li>
+</ul>
+<p>The newest 20% has now been used, and part of it (W1/H1 engine D) was already opened in the original test. Only data after 26 December 2026 is truly unseen.</p>
+<h2>10. Changes made and next research</h2>
+<p>Changes to the app, all covered by 53 passing tests:</p>
+<ol>
+<li>Mislabelled daily bars are removed.</li>
+<li>Backtests apply the live spread limit. Its default is now 6% of the risk, from 20%.</li>
+<li>The scanner watches W1/H1, W1/H4, D1/H1 and D1/H4. It can be changed in Settings.</li>
+<li>An optional stop beyond the whole zone was added. It is off, so the original rule is the baseline.</li>
+<li>Reports show results before costs, cost per trade and the win rate needed.</li>
+<li>The live-trading dialog states that no edge was found.</li>
+</ol>
+<p>Recommended next steps:</p>
+<ol>
+<li><strong>Forward test.</strong> Record H1 and H4 signals in signal-only mode. This is the only clean new data.</li>
+<li><strong>Do not tune thresholds further.</strong> Volume, wick and engulfing settings carry almost no information.</li>
+<li><strong>Study zones without the candle pattern.</strong> Zones showed the only small difference from the control group.</li>
+<li><strong>Add swap costs</strong> before trusting any H1 or H4 result.</li>
+<li><strong>Decide in advance when to stop:</strong> if the forward average is not positive after an agreed number of trades, retire these rules.</li>
+</ol>
+<h2>11. Follow-up: results by pair and new zone ideas</h2>
+<p><strong>By pair.</strong> Engine A with W1 and D1 zones and H1 and H4 entries, July 2021 to December 2026, on the PC. Each trade risks at most 10 USD. Spread, slippage and swap are included, with no compounding.</p>
+<div class="w"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th style="text-align: right;">Net, USD</th>
+<th style="text-align: right;">Profit</th>
+<th style="text-align: right;">Loss</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">Won</th>
+<th style="text-align: right;">Skipped: smallest lot risks over 10 USD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ETHUSD</td>
+<td style="text-align: right;">+680</td>
+<td style="text-align: right;">1,130</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td>USDCAD</td>
+<td style="text-align: right;">+276</td>
+<td style="text-align: right;">952</td>
+<td style="text-align: right;">676</td>
+<td style="text-align: right;">106</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>EURUSD</td>
+<td style="text-align: right;">+201</td>
+<td style="text-align: right;">1,214</td>
+<td style="text-align: right;">1,013</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>BTCUSD</td>
+<td style="text-align: right;">+131</td>
+<td style="text-align: right;">389</td>
+<td style="text-align: right;">258</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">66</td>
+</tr>
+<tr>
+<td>USDCHF</td>
+<td style="text-align: right;">+58</td>
+<td style="text-align: right;">846</td>
+<td style="text-align: right;">787</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>GBPUSD</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">816</td>
+<td style="text-align: right;">815</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>XAGUSD</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">33</td>
+</tr>
+<tr>
+<td>USDJPY</td>
+<td style="text-align: right;">-45</td>
+<td style="text-align: right;">684</td>
+<td style="text-align: right;">728</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>AUDUSD</td>
+<td style="text-align: right;">-50</td>
+<td style="text-align: right;">621</td>
+<td style="text-align: right;">671</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>GBPJPY</td>
+<td style="text-align: right;">-112</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td>XAUUSD</td>
+<td style="text-align: right;">-121</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">188</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr>
+<td>NZDUSD</td>
+<td style="text-align: right;">-175</td>
+<td style="text-align: right;">149</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>EURJPY</td>
+<td style="text-align: right;">-567</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: right;">739</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>+279</strong></td>
+<td style="text-align: right;">7,316</td>
+<td style="text-align: right;">7,038</td>
+<td style="text-align: right;">959</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">253</td>
+</tr>
+</tbody>
+</table></div>
+<p>The total is <strong>not proven</strong>: the average is +0.02R [-0.18, +0.25]. Without ETHUSD it is -402 USD. The largest fall from a peak was 990 USD. EURJPY includes 627 USD of swap, because the broker currently reports an unusually high rate for buying it (-458.5 points a night). Without swap it made about 60 USD.</p>
+<p><strong>New ideas.</strong> Three zone rules without volume or engulfing were tested: a resting order at the zone, a breakout entry, and a breakout retest. They were developed on 2012 to 2021 data and checked on broker data. <strong>None of the 72 variants was reliably positive on either data set</strong>, so none was added.</p>
+<p>A first version showed about +0.2R. That was false: a target was counted in the same candle that filled the order, although price may have reached it before the entry. The simulator was corrected. The retracement results in section 6 change by 0.002R or less.</p></main></body></html>

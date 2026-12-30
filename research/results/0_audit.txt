@@ -1,0 +1,8 @@
+XAUUSD H4/M15: engine 74 signals, reference 74, identical 74 | trades 69, exits identical 69  
+EURUSD H1/M5: engine 90 signals, reference 90, identical 90 | trades 69, exits identical 69  
+BTCUSD D1/H1: engine 59 signals, reference 59, identical 59 | trades 45, exits identical 45  
+GBPJPY H1/M15: engine 78 signals, reference 78, identical 78 | trades 65, exits identical 65  
+USDCHF H1/M1: engine 66 signals, reference 66, identical 66 | trades 40, exits identical 40  
+XAGUSD D1/M15: engine 66 signals, reference 66, identical 66 | trades 51, exits identical 51  
+ETHUSD W1/H4: engine 20 signals, reference 20, identical 20 | trades 13, exits identical 13  
+AUDUSD M15/M5: engine 76 signals, reference 76, identical 76 | trades 38, exits identical 38  

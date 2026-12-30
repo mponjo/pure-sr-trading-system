@@ -1,0 +1,82 @@
+{
+  "symbols": [
+    "XAUUSD",
+    "BTCUSD",
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY"
+  ],
+  "combos": [
+    "D1/H1",
+    "H4/M15",
+    "H1/M5"
+  ],
+  "strategy": {
+    "pivot_left": 3,
+    "pivot_right": 3,
+    "atr_period": 14,
+    "min_swing_atr": 1.0,
+    "zone_width_atr": 0.35,
+    "zone_max_age": 300,
+    "equal_level_atr": 0.1,
+    "major_swing_atr": 3.0,
+    "major_touches": 3,
+    "rvol_lookback": 20,
+    "rvol_threshold": 1.5,
+    "wick_mode": "wick_body",
+    "wick_body_ratio": 1.0,
+    "wick_range_ratio": 0.4,
+    "close_location": 0.5,
+    "engulf_mode": "body",
+    "engulf_tolerance_atr": 0.0,
+    "max_bars_to_engulf": 3,
+    "reclaim_mode": "inside",
+    "sweep_lookback": 10,
+    "accept_closes": 2,
+    "accept_strong_atr": 0.5,
+    "accept_buffer_atr": 0.05,
+    "reclaim_closes": 1,
+    "reclaim_window": 10,
+    "block_on_pending": true,
+    "sl_mode": "signal",
+    "sl_buffer_atr": 0.1,
+    "tp_buffer_atr": 0.0,
+    "min_rr": 1.5,
+    "engine": "A",
+    "session_filter": false,
+    "session_start": 7,
+    "session_end": 20
+  },
+  "risk": {
+    "risk_money": 0.0,
+    "risk_percent": 1.0,
+    "max_open_positions": 3,
+    "max_positions_per_symbol": 1,
+    "max_total_risk_percent": 3.0,
+    "max_daily_loss_percent": 3.0,
+    "max_weekly_loss_percent": 6.0,
+    "loss_limit_scope": "app",
+    "max_spread_points": 0.0,
+    "max_spread_risk_fraction": 0.06,
+    "max_entry_drift_r": 0.25,
+    "max_signal_age_sec": 60,
+    "deviation_points": 30,
+    "magic": 26122601
+  },
+  "monitor": {
+    "poll_seconds": 2.0,
+    "approach_atr": 0.5,
+    "approach_override": {},
+    "history_bars": 1200
+  },
+  "backtest": {
+    "initial_balance": 10000.0,
+    "spread_points": 0.0,
+    "slippage_points": 2.0,
+    "commission_per_lot": 0.0,
+    "dev_fraction": 0.6,
+    "val_fraction": 0.2
+  },
+  "port": 8791,
+  "mt5_path": ""
+}

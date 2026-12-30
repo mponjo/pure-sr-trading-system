@@ -1,0 +1,4 @@
+MetaTrader5==5.0.6231; sys_platform == "win32"
+numpy==2.5.5
+fastapi==0.168.5
+uvicorn==0.58.0

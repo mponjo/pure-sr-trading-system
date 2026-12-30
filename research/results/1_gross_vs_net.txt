@@ -1,0 +1,45 @@
+lab 5.458437919616699 [272819  97149  97341]
+--- baseline A dedup, net vs gross
+A net                              n= 10173 -0.148R [-0.215,-0.079] win 16.5%
+A gross all                        n= 11405 +0.109R [+0.023,+0.195] win 18.8%
+A gross same trades                n= 10169 +0.100R [+0.007,+0.194] win 16.9%
+B net                              n= 76716 -0.240R [-0.275,-0.200] win 14.3%
+B gross all                        n= 86475 +0.045R [-0.002,+0.095] win 16.9%
+B gross same trades                n= 76685 +0.042R [-0.009,+0.097] win 14.8%
+C net                              n= 52494 -0.218R [-0.255,-0.173] win 13.7%
+C gross all                        n= 57945 +0.053R [+0.003,+0.106] win 15.6%
+C gross same trades                n= 52467 +0.048R [-0.005,+0.100] win 14.0%
+D net                              n=  9131 -0.154R [-0.222,-0.083] win 16.6%
+D gross                            n= 10262 +0.097R [+0.009,+0.188] win 18.9%
+--- A by entry TF: net / gross / cost
+M1 net                             n=  1942 -0.330R [-0.465,-0.139] win 13.8%
+M1 gross                           n=  2431 +0.264R [+0.006,+0.566] win 17.9%
+   median spread/risk 0.309 risk/ATR 3.15
+M5 net                             n=  2797 -0.184R [-0.279,-0.085] win 17.2%
+M5 gross                           n=  3234 +0.053R [-0.051,+0.160] win 19.9%
+   median spread/risk 0.154 risk/ATR 2.28
+M15 net                            n=  4170 -0.129R [-0.210,-0.044] win 17.1%
+M15 gross                          n=  4457 +0.032R [-0.058,+0.124] win 18.8%
+   median spread/risk 0.096 risk/ATR 2.11
+H1 net                             n=   965 +0.139R [-0.102,+0.399] win 16.1%
+H1 gross                           n=   981 +0.225R [-0.027,+0.493] win 16.8%
+   median spread/risk 0.042 risk/ATR 2.03
+H4 net                             n=   283 +0.168R [-0.160,+0.546] win 21.9%
+H4 gross                           n=   286 +0.196R [-0.146,+0.586] win 21.7%
+   median spread/risk 0.026 risk/ATR 1.89
+D1 net                             n=    16 +0.266R [-1.001,+1.538] win 25.0%
+D1 gross                           n=    16 +0.279R [-1.000,+1.559] win 25.0%
+   median spread/risk 0.01 risk/ATR 1.74
+--- exits, same signals RR>=1.5
+zone0 net                          n= 10173 -0.148R [-0.215,-0.079] win 16.5%
+zone0 gross                        n= 11405 +0.109R [+0.023,+0.195] win 18.8%
+fix1 net                           n= 10173 -0.210R [-0.245,-0.174] win 40.3%
+fix1 gross                         n= 11405 -0.001R [-0.021,+0.019] win 50.0%
+fix2 net                           n= 10173 -0.208R [-0.246,-0.168] win 27.1%
+fix2 gross                         n= 11405 +0.006R [-0.025,+0.035] win 33.6%
+fix3 net                           n= 10173 -0.201R [-0.241,-0.156] win 20.5%
+fix3 gross                         n= 11405 +0.017R [-0.020,+0.051] win 25.5%
+fix4 net                           n= 10173 -0.181R [-0.228,-0.132] win 16.9%
+fix4 gross                         n= 11405 +0.019R [-0.026,+0.062] win 20.4%
+trail2 net                         n= 10173 -0.214R [-0.254,-0.173] win 27.1%
+trail2 gross                       n= 11405 +0.010R [-0.024,+0.042] win 33.6%

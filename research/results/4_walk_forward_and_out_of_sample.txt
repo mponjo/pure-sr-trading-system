@@ -1,0 +1,56 @@
+WALK-FORWARD M1: OOS n=505 -0.187 [-0.366,-0.057] | baseline same period -0.313 n=1611 | picks:
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP fix4
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP zone
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP zone
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP zone
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP zone
+    folds [(-0.06626256979236775, 173), (-0.009204985625525032, 92), (-0.23621190865666283, 93), (-0.640791631780291, 80), (-0.12935937269761066, 67)]
+WALK-FORWARD M5: OOS n=615 -0.032 [-0.175,+0.133] | baseline same period -0.145 n=2335 | picks:
+    engulf body>=1 ATR, SL structure +1.0 ATR, TP fix4
+    engulf body>=1 ATR, SL structure +1.0 ATR, TP zone
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP zone
+    engulf body>=1 ATR, SL structure +1.0 ATR, TP zone
+    engulf body>=1 ATR, SL structure +1.0 ATR, TP zone
+    folds [(-0.12513073062574104, 253), (-0.017833525795417776, 79), (-0.1548251262404109, 94), (0.3953324015383989, 83), (-0.04455038174843651, 106)]
+WALK-FORWARD M15: OOS n=1429 +0.036 [-0.101,+0.171] | baseline same period -0.112 n=3424 | picks:
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP fix4
+    engulf body>=1 ATR, SL structure +1.0 ATR, TP zone
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP fix4
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP fix4
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP fix4
+    folds [(-0.0486355856251527, 374), (-0.2509692650616592, 123), (-0.009877500555519074, 296), (0.009260833908439261, 309), (0.3056249064273095, 327)]
+WALK-FORWARD H1 and above: OOS n=541 -0.141 [-0.317,+0.027] | baseline same period +0.163 n=1051 | picks:
+    engulf body>=1 ATR, SL base +0.1 ATR, TP fix4
+    engulf body>=1 ATR, SL base +0.1 ATR, TP fix2
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP trail2
+    engulf body>=1 ATR, SL structure +0.1 ATR, TP trail2
+    next open, SL structure +0.1 ATR, TP fix3
+    folds [(-0.1806560346363218, 73), (0.01278646906876535, 65), (0.07166499977828515, 55), (0.06645234622211853, 62), (-0.25136344163336494, 286)]
+
+TOP on visible data (of 120)
+t=1.32 H1 and above: next open, SL base +0.1 ATR, TP zone n=1254 +0.144 [-0.066,+0.371]
+t=1.21 H1 and above: next open, SL structure +0.1 ATR, TP zone n=1175 +0.124 [-0.086,+0.315]
+t=1.04 H1 and above: engulf body>=1 ATR, SL structure +0.1 ATR, TP trail2 n=393 +0.094 [-0.073,+0.278]
+t=1.03 H1 and above: next open, SL structure +1.0 ATR, TP zone n=1052 +0.099 [-0.080,+0.296]
+t=1.02 H1 and above: engulf body>=1 ATR, SL structure +0.1 ATR, TP fix2 n=393 +0.089 [-0.071,+0.262]
+t=0.99 H1 and above: engulf body>=1 ATR, SL base +0.1 ATR, TP zone n=272 +0.225 [-0.207,+0.725]
+t=0.86 H1 and above: engulf body>=1 ATR, SL base +0.1 ATR, TP fix3 n=393 +0.096 [-0.115,+0.324]
+t=0.81 H1 and above: engulf body>=1 ATR, SL structure +0.1 ATR, TP zone n=257 +0.173 [-0.195,+0.617]
+variants with positive mean 32 of 120 ; lower CI>0 0
+
+=== LOCKED: opening the newest 20% once, and the independent 2012-2022 data
+1 best variant, sealed 20%                                   n=  559 +0.141 [-0.162,+0.477] p=0.2070
+1 best variant, external (all 2012-2022)                     n= 2904 -0.032 [-0.161,+0.101] p=0.6860
+1 best variant, external non-overlapping                     n= 1239 +0.143 [-0.059,+0.365] p=0.0890
+2 baseline A, sealed 20%                                     n= 2720 -0.101 [-0.229,+0.060] p=0.9025
+2 baseline A gross, sealed 20%                               n= 3023 +0.072 [-0.057,+0.220] p=0.1395
+2 baseline A 1R gross, sealed                                n= 4156 -0.008 [-0.041,+0.022] p=0.7010
+2 baseline A, external                                       n=14509 -0.080 [-0.137,-0.019] p=0.9945
+2 baseline A gross, external                                 n=15138 +0.027 [-0.037,+0.091] p=0.1985
+2 baseline A 1R gross, external                              n=20747 -0.001 [-0.016,+0.013] p=0.5685
+2 baseline A H1+, external                                   n= 2904 -0.032 [-0.161,+0.101] p=0.6860
+2 baseline A H1+, sealed                                     n=  559 +0.141 [-0.162,+0.477] p=0.2070
+3 weekly zones, sealed 20%                                   n=  321 +0.065 [-0.374,+0.611] p=0.4190
+3 weekly zones, external                                     n= 1694 -0.090 [-0.265,+0.093] p=0.8370
+3 weekly zones, external non-overlapping                     n=  694 -0.017 [-0.260,+0.238] p=0.5785
+ext range 2012-05-29T05:00:00 2022-03-04T21:00:00

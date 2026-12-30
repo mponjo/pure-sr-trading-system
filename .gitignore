@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and databases
+*.log
+*.db
+*.db-*
+*.sqlite*
+
+# Programs and archives
+*.exe
+*.dll
+*.pdb
+*.apk
+*.zip
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# This project
+config.json
+/data/
+logs/
